@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Gypster",
   "short_name": "Gypster",
-  "description": "Scan a Gypster card and play your imported audio without revealing the track.",
+  "description": "Scan a Gypster card and play its song without revealing the track.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -6,19 +6,18 @@
   <meta name="theme-color" content="#f6f3ee">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="description" content="Scan a Gypster card and play your imported audio without revealing the track.">
+  <meta name="description" content="Scan a Gypster card and play its song without revealing the track.">
   <title>Gypster</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script defer src="vendor/jsQR.js"></script>
-  <script type="module" src="app.js?v=3"></script>
+  <script type="module" src="app.js?v=4"></script>
 </head>
 <body>
   <main class="shell">
     <header class="top">
       <span class="wordmark">GYPSTER</span>
-      <button id="open-library" class="link" type="button">Audio library</button>
     </header>
 
     <section id="home" class="view deck" aria-labelledby="home-title">
@@ -26,30 +25,11 @@
       <i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
       <img class="wheel" src="wheel.png" alt="" width="168" height="168">
       <h1 id="home-title">Play a card</h1>
-      <p class="muted">Scan its QR to play the song offline.</p>
+      <p class="muted">Scan its QR to play the song.</p>
       <button id="scan" class="primary" type="button">Scan a card</button>
       <button id="open-number" class="link" type="button">Enter card number</button>
-      <p id="home-status" class="readiness" role="status">Checking audio library…</p>
+      <p class="readiness">192 tracks · Internet connection required</p>
       <p id="home-error" class="error" role="alert" hidden></p>
-    </section>
-
-    <section id="library" class="view panel" aria-labelledby="library-title" hidden>
-      <button class="back link" type="button" data-home>Back</button>
-      <h1 id="library-title">Audio library</h1>
-      <p class="muted">Add your audio files once. Gypster saves them on this device for offline play.</p>
-      <div class="library-meter">
-        <p id="library-count" class="count">0 of 192</p>
-        <p id="library-size" class="muted">0 MB stored</p>
-        <progress id="coverage" value="0" max="192" aria-label="Tracks available offline"></progress>
-      </div>
-      <label id="pack-label" class="primary file-label" for="pack">Import offline pack</label>
-      <input id="pack" class="file-input" type="file" accept=".zip,application/zip">
-      <p class="hint">Save the 192-track Gypster ZIP to Files, then select it here. Keep it zipped.</p>
-      <label id="import-label" class="link file-label" for="import">Import individual tracks</label>
-      <input id="import" class="file-input" type="file" accept="audio/*,.m4a,.mp3,.aac,.wav,.flac,.ogg,.opus" multiple>
-      <p class="hint">For individual tracks, use card numbers such as <strong>001.m4a</strong>.</p>
-      <p id="import-status" class="readiness" role="status"></p>
-      <p id="library-error" class="error" role="alert" hidden></p>
     </section>
 
     <section id="camera" class="view panel" aria-labelledby="scan-title" hidden>

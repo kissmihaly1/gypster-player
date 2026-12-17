@@ -1,12 +1,10 @@
-import { cardNumber, identifyFile, parseCardQR, TRACK_COUNT } from './core.js';
-import { loadTrack, saveTrack, summary } from './library.js';
-import { packedAudio, readOfflinePack } from './pack.js';
+import { cardNumber, parseCardQR } from './core.js';
 
 const $ = id => document.getElementById(id);
 const player = $('audio');
 const video = $('video');
 const theme = document.querySelector('meta[name=theme-color]');
-const screens = ['home', 'library', 'camera', 'number', 'playing'];
+const screens = ['home', 'camera', 'number', 'playing'];
 const frame = document.createElement('canvas');
 const context = frame.getContext('2d', { willReadFrequently: true });
 let screen = 'home';
@@ -14,14 +12,12 @@ let camera;
 let paint;
 let cameraRun = 0;
 let playback = 0;
-let audioURL;
 let sawSound = false;
 
 function show(next) {
   screen = next;
   for (const id of screens) $(id).hidden = id !== next;
   document.querySelector('.top').hidden = next === 'playing';
-  $('open-library').hidden = next !== 'home';
   theme.content = next === 'playing' ? '#171618' : '#f6f3ee';
 }
 
@@ -43,8 +39,6 @@ function stopAudio() {
   player.pause();
   player.removeAttribute('src');
   player.load();
-  if (audioURL) URL.revokeObjectURL(audioURL);
-  audioURL = undefined;
   if ('mediaSession' in navigator) {
     try { navigator.mediaSession.playbackState = 'none'; } catch { /* Optional on older Safari. */ }
   }
@@ -75,33 +69,19 @@ async function tryAudio() {
   } catch (error) {
     if (run !== playback) return;
     if (error.name === 'NotAllowedError') $('play-retry').hidden = false;
-    else home('This audio file could not be played. Try importing it as an AAC or MP3 file.');
+    else home('Couldn’t load the song. Check your internet connection and try again.');
   }
 }
 
 async function playCard(id) {
   stopCamera();
   stopAudio();
-  const run = playback;
   $('play-retry').hidden = true;
   show('playing');
-  let blob;
-  try {
-    blob = await loadTrack(id);
-  } catch {
-    if (run === playback) home('The audio library is unavailable. Reopen Gypster and try again.');
-    return;
-  }
-  if (run !== playback) return;
-  if (!blob) {
-    home(`Audio for card ${id} is missing. Import its file in Audio library.`);
-    return;
-  }
   if ('mediaSession' in navigator && 'MediaMetadata' in window) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: 'Gypster' });
   }
-  audioURL = URL.createObjectURL(blob);
-  player.src = audioURL;
+  player.src = new URL(`./audio/${String(id).padStart(3, '0')}.m4a`, import.meta.url).href;
   await tryAudio();
 }
 
@@ -190,114 +170,20 @@ function selectNumber() {
   $('card-number').focus();
 }
 
-async function refreshLibrary() {
-  try {
-    const { count, bytes } = await summary();
-    $('library-count').textContent = `${count} of ${TRACK_COUNT}`;
-    $('coverage').value = count;
-    const unit = bytes > 0 && bytes < 1e6 ? 'KB' : 'MB';
-    $('library-size').textContent = `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(bytes / (unit === 'KB' ? 1000 : 1e6))} ${unit} stored`;
-    $('home-status').textContent = count ? `${count} of ${TRACK_COUNT} tracks ready offline` : 'Import audio in Audio library to get started.';
-  } catch {
-    $('home-status').textContent = 'Device audio storage is unavailable.';
-    notice('library-error', 'Gypster could not open this device’s audio storage. Try opening the Home Screen app again.');
-  }
-}
-
-function setImportBusy(busy) {
-  for (const id of ['pack', 'import']) {
-    $(id).disabled = busy;
-    if (busy) $(`${id}-label`).setAttribute('aria-disabled', 'true');
-    else $(`${id}-label`).removeAttribute('aria-disabled');
-  }
-}
-
-async function importPack(event) {
-  const input = event.target;
-  const file = input.files[0];
-  if (!file) return;
-  notice('library-error', '');
-  setImportBusy(true);
-  let saved = 0;
-  try {
-    $('import-status').textContent = 'Checking the offline pack…';
-    const tracks = await readOfflinePack(file);
-    navigator.storage?.persist?.().catch(() => {});
-    for (const track of tracks) {
-      $('import-status').textContent = `Importing ${saved + 1} of ${tracks.length}…`;
-      await saveTrack(track.id, await packedAudio(file, track));
-      saved += 1;
-    }
-    $('import-status').textContent = `All ${saved} tracks are ready offline.`;
-  } catch (error) {
-    $('import-status').textContent = saved ? `${saved} tracks imported from this pack.` : '';
-    if (error?.name === 'QuotaExceededError') {
-      notice('library-error', 'Device storage is full. Free up space and import the pack again.');
-    } else {
-      notice('library-error', error?.message === 'Choose the complete Gypster offline ZIP from Files.' ? error.message : 'The pack could not be saved. Reopen Gypster and try importing it again.');
-    }
-  } finally {
-    input.value = '';
-    setImportBusy(false);
-    await refreshLibrary();
-  }
-}
-
-async function importFiles(event) {
-  const input = event.target;
-  const selected = Array.from(input.files);
-  if (!selected.length) return;
-  notice('library-error', '');
-  setImportBusy(true);
-  const seen = new Set();
-  let imported = 0;
-  let skipped = 0;
-  let failed = 0;
-  try {
-    navigator.storage?.persist?.().catch(() => {});
-    for (const [index, file] of selected.entries()) {
-      $('import-status').textContent = `Importing ${index + 1} of ${selected.length}…`;
-      const identified = identifyFile(file);
-      if (!identified || seen.has(identified.id) || !player.canPlayType(identified.type)) { skipped += 1; continue; }
-      try {
-        await saveTrack(identified.id, file.slice(0, file.size, identified.type));
-        seen.add(identified.id);
-        imported += 1;
-      } catch (error) {
-        failed += 1;
-        if (error?.name === 'QuotaExceededError') {
-          notice('library-error', 'Device storage is full. Files imported so far are ready to play.');
-          break;
-        }
-      }
-    }
-    $('import-status').textContent = `${imported} imported${skipped ? ` · ${skipped} skipped` : ''}${failed ? ` · ${failed} failed` : ''}.`;
-    if (skipped) $('import-status').textContent += ' Check card numbers and audio formats.';
-    await refreshLibrary();
-  } finally {
-    input.value = '';
-    setImportBusy(false);
-  }
-}
-
 $('scan').addEventListener('click', scan);
 $('card-photo').addEventListener('change', scanPhoto);
-$('open-library').addEventListener('click', () => { show('library'); void refreshLibrary(); });
 $('open-number').addEventListener('click', selectNumber);
 $('scan-number').addEventListener('click', selectNumber);
 $('number-form').addEventListener('submit', event => {
   event.preventDefault();
   const id = cardNumber($('card-number').value);
-  if (id !== null) { armAudio(); void playCard(id); }
+  if (id !== null) void playCard(id);
 });
-$('import').addEventListener('change', importFiles);
-$('pack').addEventListener('change', importPack);
 $('stop').addEventListener('click', () => home());
 $('play-retry').addEventListener('click', tryAudio);
-player.addEventListener('ended', () => { if (screen === 'playing' && audioURL) home(); });
-player.addEventListener('error', () => { if (screen === 'playing' && audioURL) home('This audio file could not be played. Try importing it as AAC or MP3.'); });
+player.addEventListener('ended', () => { if (screen === 'playing' && player.getAttribute('src')) home(); });
+player.addEventListener('error', () => { if (screen === 'playing' && player.getAttribute('src')) home('Couldn’t load the song. Check your internet connection and try again.'); });
 for (const button of document.querySelectorAll('[data-home]')) button.addEventListener('click', () => home());
 document.addEventListener('visibilitychange', () => { if (document.hidden && screen === 'camera') home(); });
 window.addEventListener('pagehide', stopCamera);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-void refreshLibrary();

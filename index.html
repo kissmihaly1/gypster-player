@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="hu">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f3ee">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="description" content="Scan a Gypster card and play its song without revealing the track.">
+  <meta name="description" content="Olvasd be a Gypster-kártyát, és hallgasd meg a dalt anélkül, hogy látnád a címét.">
   <title>Gypster</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script defer src="vendor/jsQR.js"></script>
-  <script type="module" src="app.js?v=4"></script>
+  <script type="module" src="app.js?v=5"></script>
 </head>
 <body>
   <main class="shell">
@@ -24,43 +24,43 @@
       <i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i>
       <i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
       <img class="wheel" src="wheel.png" alt="" width="168" height="168">
-      <h1 id="home-title">Play a card</h1>
-      <p class="muted">Scan its QR to play the song.</p>
-      <button id="scan" class="primary" type="button">Scan a card</button>
-      <button id="open-number" class="link" type="button">Enter card number</button>
-      <p class="readiness">192 tracks · Internet connection required</p>
+      <h1 id="home-title">Indulhat a játék?</h1>
+      <p class="muted">Olvasd be a kártya QR-kódját a lejátszáshoz.</p>
+      <button id="scan" class="primary" type="button">Kártya beolvasása</button>
+      <button id="open-number" class="link" type="button">Kártyaszám megadása</button>
       <p id="home-error" class="error" role="alert" hidden></p>
     </section>
 
     <section id="camera" class="view panel" aria-labelledby="scan-title" hidden>
-      <button class="back link" type="button" data-home>Cancel</button>
-      <h1 id="scan-title">Scan a card</h1>
+      <button class="back link" type="button" data-home>Mégse</button>
+      <h1 id="scan-title">Kártya beolvasása</h1>
       <div class="viewfinder">
         <video id="video" muted playsinline aria-hidden="true"></video>
         <span class="finder-outline" aria-hidden="true"></span>
       </div>
-      <p id="scan-status" class="muted" role="status">Starting camera…</p>
-      <label class="link file-label" for="card-photo">Scan from a photo</label>
+      <p id="scan-status" class="muted" role="status">A kamera indítása…</p>
+      <label class="link file-label" for="card-photo">Beolvasás fényképről</label>
       <input id="card-photo" class="file-input" type="file" accept="image/*">
-      <button id="scan-number" type="button" class="link">Enter card number</button>
+      <button id="scan-number" type="button" class="link">Kártyaszám megadása</button>
     </section>
 
     <section id="number" class="view panel" aria-labelledby="number-title" hidden>
-      <button class="back link" type="button" data-home>Back</button>
-      <h1 id="number-title">Play by number</h1>
+      <button class="back link" type="button" data-home>Vissza</button>
+      <h1 id="number-title">Lejátszás kártyaszám alapján</h1>
       <form id="number-form">
-        <label for="card-number">Card number (1–192)</label>
+        <label for="card-number">Kártyaszám (1–192)</label>
         <input id="card-number" type="number" min="1" max="192" step="1" inputmode="numeric" required>
-        <button type="submit" class="primary">Play</button>
+        <button type="submit" class="primary">Lejátszás</button>
       </form>
     </section>
 
-    <section id="playing" class="play-cover" aria-label="Blind playback" hidden>
+    <section id="playing" class="play-cover" aria-label="Lejátszás" hidden>
       <i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i>
       <i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
       <div class="play-controls">
-        <button id="play-retry" class="primary" type="button" hidden>Start audio</button>
-        <button id="stop" class="link stop" type="button">Stop</button>
+        <button id="play-retry" class="primary" type="button" hidden>Hang indítása</button>
+        <button id="stop" class="primary stop" type="button">Leállítás</button>
+        <button id="scan-next" class="link scan-next" type="button">Új kártya beolvasása</button>
       </div>
     </section>
   </main>

@@ -1,8 +1,9 @@
 {
   "id": "./",
   "name": "Gypster",
+  "lang": "hu",
   "short_name": "Gypster",
-  "description": "Scan a Gypster card and play its song without revealing the track.",
+  "description": "Olvasd be a Gypster-kártyát, és hallgasd meg a dalt anélkül, hogy látnád a címét.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

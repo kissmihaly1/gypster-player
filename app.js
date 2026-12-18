@@ -69,7 +69,7 @@ async function tryAudio() {
   } catch (error) {
     if (run !== playback) return;
     if (error.name === 'NotAllowedError') $('play-retry').hidden = false;
-    else home('Couldn’t load the song. Check your internet connection and try again.');
+    else home('Nem sikerült betölteni a dalt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.');
   }
 }
 
@@ -86,12 +86,13 @@ async function playCard(id) {
 }
 
 async function scan() {
+  if (screen === 'playing') stopAudio();
   armAudio();
   stopCamera();
   show('camera');
-  $('scan-status').textContent = 'Starting camera…';
+  $('scan-status').textContent = 'A kamera indítása…';
   if (!navigator.mediaDevices?.getUserMedia || typeof window.jsQR !== 'function') {
-    $('scan-status').textContent = 'The camera is unavailable. Enter a card number to play.';
+    $('scan-status').textContent = 'A kamera nem érhető el. Olvasd be a kódot fényképről, vagy adj meg kártyaszámot.';
     return;
   }
   const run = cameraRun;
@@ -107,11 +108,11 @@ async function scan() {
     acquired?.getTracks().forEach(track => track.stop());
     camera = undefined;
     video.srcObject = null;
-    $('scan-status').textContent = 'Camera access is unavailable. Allow it in your browser settings or enter a card number.';
+    $('scan-status').textContent = 'Engedélyezd a kamera használatát a böngésző beállításaiban, vagy adj meg kártyaszámot.';
     return;
   }
   if (run !== cameraRun) return;
-  $('scan-status').textContent = 'Hold one code inside the outline.';
+  $('scan-status').textContent = 'Tartsd a QR-kódot a kereten belül.';
   let lastFrame = 0;
   function readFrame(now) {
     if (run !== cameraRun) return;
@@ -125,7 +126,7 @@ async function scan() {
       if (result) {
         const id = parseCardQR(result.data);
         if (id !== null) { void playCard(id); return; }
-        $('scan-status').textContent = 'That QR is not a Gypster card.';
+        $('scan-status').textContent = 'Ez a QR-kód nem Gypster-kártyához tartozik.';
       }
     }
     paint = requestAnimationFrame(readFrame);
@@ -141,7 +142,7 @@ async function scanPhoto(event) {
   stopCamera();
   const run = cameraRun;
   const url = URL.createObjectURL(file);
-  $('scan-status').textContent = 'Reading the photo…';
+  $('scan-status').textContent = 'Fénykép beolvasása…';
   try {
     const photo = new Image();
     photo.src = url;
@@ -156,9 +157,9 @@ async function scanPhoto(event) {
     const result = window.jsQR(image.data, frame.width, frame.height);
     const id = result ? parseCardQR(result.data) : null;
     if (id !== null) { await playCard(id); return; }
-    $('scan-status').textContent = 'No Gypster card found. Try a closer photo or enter its card number.';
+    $('scan-status').textContent = 'Nem található Gypster-kártya. Próbálkozz közelebbi fényképpel, vagy add meg a kártyaszámot.';
   } catch {
-    if (run === cameraRun) $('scan-status').textContent = 'Could not read the photo. Try another or enter the card number.';
+    if (run === cameraRun) $('scan-status').textContent = 'Nem sikerült beolvasni a fényképet. Válassz másikat, vagy add meg a kártyaszámot.';
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -171,6 +172,7 @@ function selectNumber() {
 }
 
 $('scan').addEventListener('click', scan);
+$('scan-next').addEventListener('click', scan);
 $('card-photo').addEventListener('change', scanPhoto);
 $('open-number').addEventListener('click', selectNumber);
 $('scan-number').addEventListener('click', selectNumber);
@@ -182,7 +184,7 @@ $('number-form').addEventListener('submit', event => {
 $('stop').addEventListener('click', () => home());
 $('play-retry').addEventListener('click', tryAudio);
 player.addEventListener('ended', () => { if (screen === 'playing' && player.getAttribute('src')) home(); });
-player.addEventListener('error', () => { if (screen === 'playing' && player.getAttribute('src')) home('Couldn’t load the song. Check your internet connection and try again.'); });
+player.addEventListener('error', () => { if (screen === 'playing' && player.getAttribute('src')) home('Nem sikerült betölteni a dalt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.'); });
 for (const button of document.querySelectorAll('[data-home]')) button.addEventListener('click', () => home());
 document.addEventListener('visibilitychange', () => { if (document.hidden && screen === 'camera') home(); });
 window.addEventListener('pagehide', stopCamera);

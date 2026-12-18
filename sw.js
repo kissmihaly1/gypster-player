@@ -1,5 +1,5 @@
-const cacheName = 'gypster-pages-shell-4';
-const shell = ['./', './index.html', './style.css?v=4', './app.js?v=4', './core.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './wheel.png', './silence.wav', './vendor/jsQR.js'];
+const cacheName = 'gypster-pages-shell-6';
+const shell = ['./', './index.html', './style.css?v=6', './app.js?v=6', './core.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './wheel.png', './silence.wav', './vendor/jsQR.js'];
 const urls = new Set(shell.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));

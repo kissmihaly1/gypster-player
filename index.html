@@ -10,9 +10,9 @@
   <title>Gypster</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <script defer src="vendor/jsQR.js"></script>
-  <script type="module" src="app.js?v=6"></script>
+  <script type="module" src="app.js?v=7"></script>
 </head>
 <body>
   <main class="shell">
@@ -27,7 +27,6 @@
       <h1 id="home-title">Indulhat a játék?</h1>
       <p class="muted">Olvasd be a kártya QR-kódját a lejátszáshoz.</p>
       <button id="scan" class="primary" type="button">Kártya beolvasása</button>
-      <button id="open-number" class="link" type="button">Kártyaszám megadása</button>
       <p id="home-error" class="error" role="alert" hidden></p>
     </section>
 
@@ -41,17 +40,6 @@
       <p id="scan-status" class="muted" role="status">A kamera indítása…</p>
       <label class="link file-label" for="card-photo">Beolvasás fényképről</label>
       <input id="card-photo" class="file-input" type="file" accept="image/*">
-      <button id="scan-number" type="button" class="link">Kártyaszám megadása</button>
-    </section>
-
-    <section id="number" class="view panel" aria-labelledby="number-title" hidden>
-      <button class="back link" type="button" data-home>Vissza</button>
-      <h1 id="number-title">Lejátszás kártyaszám alapján</h1>
-      <form id="number-form">
-        <label for="card-number">Kártyaszám (1–192)</label>
-        <input id="card-number" type="number" min="1" max="192" step="1" inputmode="numeric" required>
-        <button type="submit" class="primary">Lejátszás</button>
-      </form>
     </section>
 
     <section id="playing" class="play-cover" aria-label="Lejátszás" hidden>

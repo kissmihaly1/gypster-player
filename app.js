@@ -1,10 +1,10 @@
-import { cardNumber, parseCardQR } from './core.js';
+import { parseCardQR } from './core.js';
 
 const $ = id => document.getElementById(id);
 const player = $('audio');
 const video = $('video');
 const theme = document.querySelector('meta[name=theme-color]');
-const screens = ['home', 'camera', 'number', 'playing'];
+const screens = ['home', 'camera', 'playing'];
 const frame = document.createElement('canvas');
 const context = frame.getContext('2d', { willReadFrequently: true });
 let screen = 'home';
@@ -92,7 +92,7 @@ async function scan() {
   show('camera');
   $('scan-status').textContent = 'A kamera indítása…';
   if (!navigator.mediaDevices?.getUserMedia || typeof window.jsQR !== 'function') {
-    $('scan-status').textContent = 'A kamera nem érhető el. Olvasd be a kódot fényképről, vagy adj meg kártyaszámot.';
+    $('scan-status').textContent = 'A kamera nem érhető el. Olvasd be a kódot fényképről.';
     return;
   }
   const run = cameraRun;
@@ -108,7 +108,7 @@ async function scan() {
     acquired?.getTracks().forEach(track => track.stop());
     camera = undefined;
     video.srcObject = null;
-    $('scan-status').textContent = 'Engedélyezd a kamera használatát a böngésző beállításaiban, vagy adj meg kártyaszámot.';
+    $('scan-status').textContent = 'Engedélyezd a kamera használatát a böngésző beállításaiban, vagy olvasd be a kódot fényképről.';
     return;
   }
   if (run !== cameraRun) return;
@@ -157,30 +157,17 @@ async function scanPhoto(event) {
     const result = window.jsQR(image.data, frame.width, frame.height);
     const id = result ? parseCardQR(result.data) : null;
     if (id !== null) { await playCard(id); return; }
-    $('scan-status').textContent = 'Nem található Gypster-kártya. Próbálkozz közelebbi fényképpel, vagy add meg a kártyaszámot.';
+    $('scan-status').textContent = 'Nem található Gypster-kártya. Próbálkozz közelebbi fényképpel.';
   } catch {
-    if (run === cameraRun) $('scan-status').textContent = 'Nem sikerült beolvasni a fényképet. Válassz másikat, vagy add meg a kártyaszámot.';
+    if (run === cameraRun) $('scan-status').textContent = 'Nem sikerült beolvasni a fényképet. Válassz másik fényképet.';
   } finally {
     URL.revokeObjectURL(url);
   }
 }
 
-function selectNumber() {
-  stopCamera();
-  show('number');
-  $('card-number').focus();
-}
-
 $('scan').addEventListener('click', scan);
 $('scan-next').addEventListener('click', scan);
 $('card-photo').addEventListener('change', scanPhoto);
-$('open-number').addEventListener('click', selectNumber);
-$('scan-number').addEventListener('click', selectNumber);
-$('number-form').addEventListener('submit', event => {
-  event.preventDefault();
-  const id = cardNumber($('card-number').value);
-  if (id !== null) void playCard(id);
-});
 $('stop').addEventListener('click', () => home());
 $('play-retry').addEventListener('click', tryAudio);
 player.addEventListener('ended', () => { if (screen === 'playing' && player.getAttribute('src')) home(); });

@@ -1,4 +1,4 @@
-import { parseCardQR } from './core.js';
+import { cardNumber, parseCardQR } from './core.js';
 
 const $ = id => document.getElementById(id);
 const player = $('audio');
@@ -176,3 +176,8 @@ for (const button of document.querySelectorAll('[data-home]')) button.addEventLi
 document.addEventListener('visibilitychange', () => { if (document.hidden && screen === 'camera') home(); });
 window.addEventListener('pagehide', stopCamera);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+// The iPhone Shortcut forwards the number embedded in the printed QR code.
+const linkedCards = new URL(location.href).searchParams.getAll('card');
+const linkedCard = linkedCards.length === 1 ? cardNumber(linkedCards[0]) : null;
+if (linkedCard !== null) void playCard(linkedCard);
